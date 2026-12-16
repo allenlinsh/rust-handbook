@@ -1,0 +1,60 @@
+{
+  "title": "Parsing with Result",
+  "subtitle": "How can a program distinguish an odd number from invalid input?",
+  "slides": [
+    {
+      "title": "Parsing can produce a number or an error",
+      "body": "The text \"14\" fits in a u16, an unsigned integer from 0 to 65,535. Parsing \"four\" as the same type fails. Result stores success in Ok and failure in Err.",
+      "code": [
+        "use std::num::ParseIntError;",
+        "",
+        "let valid: Result<u16, ParseIntError> = \"14\".parse();",
+        "let invalid: Result<u16, ParseIntError> = \"four\".parse();",
+        "",
+        "assert_eq!(valid, Ok(14));",
+        "assert!(invalid.is_err());"
+      ],
+      "takeaway": "The first type inside Result describes the success value. The second names the kind of error the parser can return."
+    },
+    {
+      "title": "An odd number is still valid input",
+      "body": "Use match to inspect the parsed value. For a number, take the remainder after dividing by 2. For an error, return it to the caller immediately.",
+      "code": [
+        "fn check(text: &str) -> Result<bool, ParseIntError> {",
+        "    let number: u16 = match text.parse() {",
+        "        Ok(value) => value,",
+        "        Err(error) => return Err(error),",
+        "    };",
+        "    Ok(number % 2 == 0)",
+        "}",
+        "assert_eq!(check(\"9\"), Ok(false));"
+      ],
+      "takeaway": "The remainder is 1, so the comparison gives false. Ok(false) means the check ran successfully."
+    },
+    {
+      "title": "The question mark returns early on error",
+      "body": "A question mark after parse() performs the same two steps here. It supplies the number on success and returns the error from the function on failure.",
+      "code": [
+        "fn is_even(text: &str) -> Result<bool, ParseIntError> {",
+        "    let number: u16 = text.parse()?;",
+        "    Ok(number % 2 == 0)",
+        "}",
+        "",
+        "assert_eq!(is_even(\"14\"), Ok(true));",
+        "assert_eq!(is_even(\"9\"), Ok(false));",
+        "assert!(is_even(\"four\").is_err());"
+      ],
+      "takeaway": "For \"four\", the function returns before the remainder operation runs."
+    },
+    {
+      "title": "Trace each input through the parser",
+      "body": "Use the same u16 parser. First decide whether the text represents a number in range. Then decide which calls reach the comparison.",
+      "code": [
+        "for text in [\"0\", \"7\", \"-2\"] {",
+        "    println!(\"{:?}\", is_even(text));",
+        "}"
+      ],
+      "takeaway": "Which call gives Ok(true), which gives Ok(false), and which gives Err?"
+    }
+  ]
+}

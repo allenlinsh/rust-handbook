@@ -1,0 +1,56 @@
+{
+  "title": "Shared references",
+  "subtitle": "How can a search leave every string available to the caller?",
+  "slides": [
+    {
+      "title": "Borrow a string to inspect it",
+      "body": "A reference gives temporary access to a value. The type &str is a shared view of text. A function that takes &str can read a string while the caller keeps ownership.",
+      "code": [
+        "fn is_gate(code: &str) -> bool {",
+        "    code == \"A1\"",
+        "}",
+        "",
+        "let ticket = String::from(\"A1\");",
+        "assert!(is_gate(&ticket));",
+        "assert_eq!(ticket, \"A1\");"
+      ],
+      "takeaway": "The & in the call borrows ticket. Rust can view a borrowed String as a &str."
+    },
+    {
+      "title": "Borrow a whole list",
+      "body": "The type &[String] is a slice of owned strings. The loop below borrows each entry as a &String. A call to is_gate can read the entry as text.",
+      "code": [
+        "fn gate_count(codes: &[String]) -> usize {",
+        "    let mut hits = 0;",
+        "    for code in codes {",
+        "        if is_gate(code) { hits += 1; }",
+        "    }",
+        "    hits",
+        "}"
+      ],
+      "takeaway": "The function owns only its counter. Each string stays in the original list."
+    },
+    {
+      "title": "Two calls can read the same list",
+      "body": "The slice codes borrows the vector. Both calls can inspect its contents. String equality checks the exact text, including letter case.",
+      "code": [
+        "let list = vec![ticket, String::from(\"a1\")];",
+        "let codes = &list[..];",
+        "assert_eq!(gate_count(codes), 1);",
+        "assert_eq!(gate_count(codes), 1);",
+        "assert_eq!(list.len(), 2);"
+      ],
+      "takeaway": "Only the uppercase A1 matches. The vector still owns both strings."
+    },
+    {
+      "title": "Read just part of a list",
+      "body": "A slice starting at index 1 skips the first entry because indices start at zero.",
+      "code": [
+        "let row = vec![String::from(\"A1\"), String::from(\"B2\")];",
+        "let part = gate_count(&row[1..]);",
+        "let all = gate_count(&row);"
+      ],
+      "takeaway": "What are part and all? Which call can see the first entry?"
+    }
+  ]
+}

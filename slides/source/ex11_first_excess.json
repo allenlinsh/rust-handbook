@@ -1,0 +1,70 @@
+{
+  "title": "Optional values",
+  "subtitle": "How do you distinguish a reading of zero from an empty list?",
+  "slides": [
+    {
+      "title": "Removing a reading can return a zero",
+      "body": "The last reading in this vector is 0. Calling pop removes it and returns Some(0). Some wraps a value that was present.",
+      "code": [
+        "let mut readings = vec![5, 0];",
+        "let last = readings.pop();",
+        "",
+        "assert_eq!(last, Some(0));",
+        "assert_eq!(readings, [5]);"
+      ],
+      "takeaway": "The vector still holds the earlier reading of 5. The zero we removed is available in last."
+    },
+    {
+      "title": "An empty vector returns None",
+      "body": "Pop again to take the remaining 5. The next call finds no value to remove. Both results have type Option<i32>, an enum with variants Some and None.",
+      "code": [
+        "let next: Option<i32> = readings.pop();",
+        "assert_eq!(next, Some(5));",
+        "",
+        "let missing: Option<i32> = readings.pop();",
+        "assert_eq!(missing, None);"
+      ],
+      "takeaway": "Some(0) records a measurement. None means the vector had no reading left."
+    },
+    {
+      "title": "A match handles the missing case",
+      "body": "Suppose a display should show the reading when it exists and a dash otherwise. The Some arm gives the inner number a name. The None arm has no number to bind.",
+      "code": [
+        "fn display(reading: Option<i32>) {",
+        "    match reading {",
+        "        Some(value) => println!(\"{value}\"),",
+        "        None => println!(\"-\"),",
+        "    }",
+        "}",
+        "display(last);",
+        "display(missing);"
+      ],
+      "takeaway": "The first call prints 0. The second prints a dash. We can display every possible reading without reserving a number for missing data."
+    },
+    {
+      "title": "A match can test the value inside Some",
+      "body": "Suppose a display shows a dash for missing data and flags negative readings for review. The condition after Some(value) is a guard. That arm runs only when the condition is true.",
+      "code": [
+        "let reading = Some(0);",
+        "let label = match reading {",
+        "    Some(value) if value < 0 => \"review\",",
+        "    Some(_) => \"ok\",",
+        "    None => \"-\",",
+        "};",
+        "assert_eq!(label, \"ok\");"
+      ],
+      "takeaway": "Zero fails the guard and reaches Some(_). The underscore accepts any remaining value without giving it a name."
+    },
+    {
+      "title": "Trace three removals",
+      "body": "Start with two readings in a new vector. The debug format {:?} prints the variant name along with any value it contains.",
+      "code": [
+        "let mut samples = vec![0, 8];",
+        "println!(\"{:?}\", samples.pop());",
+        "println!(\"{:?}\", samples.pop());",
+        "println!(\"{:?}\", samples.pop());"
+      ],
+      "takeaway": "What does each call return? Which call first encounters an empty vector?"
+    }
+  ]
+}

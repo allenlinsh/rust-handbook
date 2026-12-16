@@ -1,0 +1,56 @@
+{
+  "title": "Mutable slices",
+  "subtitle": "How can a function change a list the caller still owns?",
+  "slides": [
+    {
+      "title": "Give a function permission to write",
+      "body": "A mutable reference gives exclusive access to a value for the duration of the borrow. The expression *level reaches the number behind the reference. Assigning to it changes that number.",
+      "code": [
+        "fn top_up(level: &mut u32) {",
+        "    *level += 2;",
+        "}",
+        "",
+        "let mut fuel = 4;",
+        "top_up(&mut fuel);",
+        "assert_eq!(fuel, 6);"
+      ],
+      "takeaway": "The caller still owns fuel. It sees the new level after the call."
+    },
+    {
+      "title": "Visit each value through a mutable slice",
+      "body": "A loop over &mut [u32] yields a mutable reference to each number. Pass each reference directly to top_up.",
+      "code": [
+        "fn refuel(levels: &mut [u32]) {",
+        "    for level in levels {",
+        "        top_up(level);",
+        "    }",
+        "}",
+        "",
+        "let mut tanks = [1, 4, 2];",
+        "refuel(&mut tanks);",
+        "assert_eq!(tanks, [3, 6, 4]);"
+      ],
+      "takeaway": "The function writes to the original three positions. It needs no return value."
+    },
+    {
+      "title": "Limit the part that can change",
+      "body": "The range 1..3 starts at index 1 and stops before index 3. Borrowing just this range gives refuel access to two positions.",
+      "code": [
+        "let mut row = [1, 4, 2, 8];",
+        "refuel(&mut row[1..3]);",
+        "assert_eq!(row, [1, 6, 4, 8]);"
+      ],
+      "takeaway": "Indices 0 and 3 are outside the borrowed range and keep their values."
+    },
+    {
+      "title": "Follow two consecutive writes",
+      "body": "The first mutable borrow ends before the second starts. The second call reads the values that the first call left behind.",
+      "code": [
+        "let mut group = [3, 1, 5];",
+        "refuel(&mut group[..2]);",
+        "refuel(&mut group[1..]);"
+      ],
+      "takeaway": "Which tank receives two top-ups? What is the final row?"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "title": "UTF-8 boundaries",
+  "subtitle": "Where can you cut a string without splitting a character?",
+  "slides": [
+    {
+      "title": "Text can take more bytes than it has characters",
+      "body": "UTF-8 stores a Unicode character in one to four bytes. The Rust escape below spells the letter é. The method len counts bytes, while chars().count() counts Unicode scalar values.",
+      "code": [
+        "let word = \"caf\\u{e9}\";",
+        "assert_eq!(word.len(), 5);",
+        "assert_eq!(word.chars().count(), 4);"
+      ],
+      "takeaway": "Each of c, a and f takes one byte. The final é takes two."
+    },
+    {
+      "title": "An index can land inside a character",
+      "body": "A slice of text must start and end at UTF-8 character boundaries. The last two bytes of café both belong to é. A cut before byte 4 would split that character.",
+      "table": [
+        [
+          "End index",
+          "Bytes kept",
+          "Valid prefix"
+        ],
+        [
+          "0",
+          "None",
+          "Empty text"
+        ],
+        [
+          "3",
+          "c, a, f",
+          "caf"
+        ],
+        [
+          "4",
+          "c, a, f and half of é",
+          "Invalid"
+        ],
+        [
+          "5",
+          "All five bytes",
+          "café"
+        ]
+      ],
+      "takeaway": "The end index is exclusive. The slice ending at 3 leaves both bytes of é out."
+    },
+    {
+      "title": "Check the boundary before slicing",
+      "body": "Rust checks each end of a string slice and panics if either end falls inside a character. is_char_boundary lets you check a candidate index first.",
+      "code": [
+        "assert!(word.is_char_boundary(3));",
+        "assert!(!word.is_char_boundary(4));",
+        "assert!(word.is_char_boundary(5));",
+        "",
+        "let part = &word[..3];",
+        "assert_eq!(part, \"caf\");"
+      ],
+      "takeaway": "The slice borrows the original bytes. The complete word stays intact."
+    },
+    {
+      "title": "Cut at a different letter",
+      "body": "In aéb the first and last letters each occupy one byte. The middle letter takes two bytes. A prefix must start at byte zero.",
+      "code": [
+        "let tag = \"a\\u{e9}b\";",
+        "let fits_two = tag.is_char_boundary(2);",
+        "let fits_three = tag.is_char_boundary(3);"
+      ],
+      "takeaway": "What is the longest valid prefix with a budget of two bytes? What changes with three?"
+    }
+  ]
+}

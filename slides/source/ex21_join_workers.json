@@ -1,0 +1,53 @@
+{
+  "title": "Threads and join handles",
+  "subtitle": "Does the fastest worker decide which result you read first?",
+  "slides": [
+    {
+      "title": "A worker can own a line of text",
+      "body": "A thread runs a function alongside its caller. spawn starts a new thread and returns a handle to it. The move closure takes ownership of the line so the worker can keep using it after the caller moves on.",
+      "code": [
+        "use std::thread;",
+        "",
+        "let line = String::from(\"red blue green\");",
+        "let worker = thread::spawn(move || {",
+        "    line.split_whitespace().count()",
+        "});"
+      ],
+      "takeaway": "The worker counts three words. Its handle gives the caller a way to retrieve that number."
+    },
+    {
+      "title": "Joining waits for the return value",
+      "body": "Calling join consumes the handle. It waits if necessary, then returns Ok with the worker’s value or Err if the thread panicked.",
+      "code": [
+        "let words = worker.join().unwrap();",
+        "assert_eq!(words, 3);"
+      ],
+      "takeaway": "This example expects success. The unwrap would panic in the caller if the worker failed."
+    },
+    {
+      "title": "Start each worker before waiting",
+      "body": "Start two word counts. The second worker can finish while the caller waits for the first. Each join still reads from its own handle.",
+      "code": [
+        "let a = thread::spawn(|| {",
+        "    \"red blue green\".split_whitespace().count()",
+        "});",
+        "let b = thread::spawn(|| \"red\".split_whitespace().count());",
+        "",
+        "let pair = (a.join().unwrap(), b.join().unwrap());",
+        "assert_eq!(pair, (3, 1));"
+      ],
+      "takeaway": "Joining a before starting b would force b to wait for a to finish."
+    },
+    {
+      "title": "Trace a different finish order",
+      "body": "Suppose the right worker finishes first. The main thread builds the pair by joining left first and right second.",
+      "code": [
+        "let left = thread::spawn(|| 6);",
+        "let right = thread::spawn(|| 1);",
+        "",
+        "println!(\"{:?}\", (left.join().unwrap(), right.join().unwrap()));"
+      ],
+      "takeaway": "Which pair does the caller print?"
+    }
+  ]
+}

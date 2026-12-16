@@ -1,0 +1,55 @@
+{
+  "title": "Enums and match",
+  "subtitle": "How can a checkout tell a flat fee from a price per item?",
+  "slides": [
+    {
+      "title": "A fee can follow one of three rules",
+      "body": "A store offers free delivery, a fixed charge, or a charge for each item. An enum gives each case a name. Each named case is a variant.",
+      "code": [
+        "enum Fee {",
+        "    Free,",
+        "    Flat(u32),",
+        "    PerItem(u32),",
+        "}",
+        "",
+        "let delivery = Fee::PerItem(2);"
+      ],
+      "takeaway": "The value delivery carries both a rule and a rate of 2. Free needs no number."
+    },
+    {
+      "title": "A match chooses one calculation",
+      "body": "A match expression checks the variant. In the PerItem arm, rate names the number stored in the fee. Each arm produces a u32.",
+      "code": [
+        "fn cost(fee: Fee, items: u32) -> u32 {",
+        "    match fee {",
+        "        Fee::Free => 0,",
+        "        Fee::Flat(amount) => amount,",
+        "        Fee::PerItem(rate) => rate * items,",
+        "    }",
+        "}",
+        "assert_eq!(cost(delivery, 5), 10);"
+      ],
+      "takeaway": "The last arm binds rate to 2 and computes 2 times 5. Rust checks that every possible variant has a matching arm."
+    },
+    {
+      "title": "The same number can carry different units",
+      "body": "Keep the order at 5 items. Change only the rule, leaving both rates at 2. The fixed charge applies once to the whole order.",
+      "code": [
+        "assert_eq!(cost(Fee::Free, 5), 0);",
+        "assert_eq!(cost(Fee::Flat(2), 5), 2);",
+        "assert_eq!(cost(Fee::PerItem(2), 5), 10);"
+      ],
+      "takeaway": "Flat reads the stored amount directly. Only PerItem uses the item count."
+    },
+    {
+      "title": "Price a four-item basket",
+      "body": "A different store offers two delivery options. Follow the arm that each value selects and write down the value bound inside that arm.",
+      "code": [
+        "let flat = cost(Fee::Flat(3), 4);",
+        "let per_item = cost(Fee::PerItem(3), 4);",
+        "println!(\"{flat} {per_item}\");"
+      ],
+      "takeaway": "How much does each option cost for this basket?"
+    }
+  ]
+}

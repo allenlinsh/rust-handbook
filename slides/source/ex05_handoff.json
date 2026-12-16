@@ -1,0 +1,55 @@
+{
+  "title": "Moving owned values",
+  "subtitle": "Which variable owns a string after you push it into a vector?",
+  "slides": [
+    {
+      "title": "A String owns its text",
+      "body": "String::from creates an owned string from a text literal. Moving the string into a new variable transfers responsibility for that storage. A vector works the same way.",
+      "code": [
+        "let original = String::from(\"invoice\");",
+        "let current = original;",
+        "assert_eq!(current, \"invoice\");"
+      ],
+      "takeaway": "The binding current now owns the text. A later use of original would fail to compile."
+    },
+    {
+      "title": "A function can return the value it took",
+      "body": "The parameter name receives the string. The word mut allows the function to change it. push_str adds text to the end. The last expression passes the updated string back.",
+      "code": [
+        "fn number(mut name: String) -> String {",
+        "    name.push_str(\"-3\");",
+        "    name",
+        "}",
+        "let printed = number(current);",
+        "assert_eq!(printed, \"invoice-3\");"
+      ],
+      "takeaway": "Ownership moves from current to name to printed. The text survives the function call."
+    },
+    {
+      "title": "A vector can own each string it holds",
+      "body": "The vec! macro makes a vector from its contents. A loop over the vector itself takes its elements one at a time. Each push moves that element into the destination.",
+      "code": [
+        "let copies = vec![printed, String::from(\"receipt\")];",
+        "let mut tray = Vec::new();",
+        "for page in copies {",
+        "    tray.push(page);",
+        "}",
+        "assert_eq!(tray, [\"invoice-3\", \"receipt\"]);"
+      ],
+      "takeaway": "The loop consumes copies. Afterward, tray owns both strings."
+    },
+    {
+      "title": "Trace a second handoff",
+      "body": "Here the function takes a vector by value. It returns the same vector after adding another page.",
+      "code": [
+        "fn stamp(mut pages: Vec<String>) -> Vec<String> {",
+        "    pages.push(String::from(\"seal\"));",
+        "    pages",
+        "}",
+        "let batch = vec![String::from(\"cover\")];",
+        "let ready = stamp(batch);"
+      ],
+      "takeaway": "What does ready contain? Would reading batch.len() after this call compile?"
+    }
+  ]
+}

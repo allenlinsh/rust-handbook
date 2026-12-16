@@ -1,0 +1,86 @@
+{
+  "title": "Shared state with Arc and Mutex",
+  "subtitle": "How can two writers update the same value without losing a change?",
+  "slides": [
+    {
+      "title": "Two stale reads can lose an update",
+      "body": "A printer has 10 sheets. Two workers take 2 and 3 sheets. If each reads the count before either writes, both subtract from 10.",
+      "table": [
+        [
+          "Step",
+          "Worker A",
+          "Worker B",
+          "Recorded sheets"
+        ],
+        [
+          "Read",
+          "Reads 10",
+          "Reads 10",
+          "10"
+        ],
+        [
+          "Write",
+          "Stores 10 - 2",
+          "Waits",
+          "8"
+        ],
+        [
+          "Write",
+          "Done",
+          "Stores 10 - 3",
+          "7"
+        ]
+      ],
+      "takeaway": "Only 5 sheets remain. The recorded 7 ignores A’s withdrawal."
+    },
+    {
+      "title": "A lock protects the whole update",
+      "body": "A mutex lets one thread at a time access a value. lock returns a guard on success. The * operator accesses the value through that guard. The closing brace drops the guard and releases the lock.",
+      "code": [
+        "use std::sync::{Arc, Mutex};",
+        "",
+        "let sheets = Mutex::new(10);",
+        "{",
+        "    let mut guard = sheets.lock().unwrap();",
+        "    *guard -= 2;",
+        "}",
+        "assert_eq!(*sheets.lock().unwrap(), 8);"
+      ],
+      "takeaway": "A second writer can now lock the same mutex and read 8."
+    },
+    {
+      "title": "Share ownership with a worker",
+      "body": "Arc gives several threads ownership of one allocation. Cloning an Arc gives the worker a handle to the same mutex. The caller still has its own handle after the move.",
+      "code": [
+        "let shared = Arc::new(sheets);",
+        "let copy = Arc::clone(&shared);",
+        "let worker = std::thread::spawn(move || {",
+        "    *copy.lock().unwrap() -= 3;",
+        "});",
+        "",
+        "worker.join().unwrap();",
+        "assert_eq!(*shared.lock().unwrap(), 5);"
+      ],
+      "takeaway": "The worker reads 8 and stores 5. Joining it before reading ensures the update has finished."
+    },
+    {
+      "title": "Try two deposits",
+      "body": "A new counter starts at 10. Two workers each hold the lock while reading and adding their deposit. The caller reads only after both workers finish.",
+      "table": [
+        [
+          "Worker",
+          "Amount to add"
+        ],
+        [
+          "A",
+          "5"
+        ],
+        [
+          "B",
+          "8"
+        ]
+      ],
+      "takeaway": "What total does the caller read? Can reversing the worker order change it?"
+    }
+  ]
+}

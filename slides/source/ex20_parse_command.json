@@ -1,0 +1,51 @@
+{
+  "title": "Slice patterns",
+  "subtitle": "Which error should a parser report first?",
+  "slides": [
+    {
+      "title": "Split a line into words",
+      "body": "A thermostat accepts SET followed by one temperature. The command may have spaces or tabs around either field. split_whitespace skips those separators.",
+      "code": [
+        "let text = \"  SET\\t18  \";",
+        "let fields: Vec<&str> = text.split_whitespace().collect();",
+        "assert_eq!(fields, [\"SET\", \"18\"]);"
+      ],
+      "takeaway": "The two slices borrow text from the original command. The digits still represent text."
+    },
+    {
+      "title": "Match the shape before reading a number",
+      "body": "A slice pattern can require exactly two fields. The pattern below matches the word SET followed by one more word. A catch-all arm handles every other shape.",
+      "code": [
+        "let result = match fields.as_slice() {",
+        "    [\"SET\", word] => word.parse::<i16>().map_err(|_| \"number\"),",
+        "    _ => Err(\"fields\"),",
+        "};",
+        "assert_eq!(result, Ok(18));"
+      ],
+      "takeaway": "parse reads a signed integer. map_err replaces a conversion error with the label “number”."
+    },
+    {
+      "title": "Give each failure one meaning",
+      "body": "Put the same match inside a function. Each call returns a signed temperature or an error label. The label has a static lifetime because a literal stays valid for the entire program.",
+      "code": [
+        "fn temperature(line: &str) -> Result<i16, &'static str> {",
+        "    let parts: Vec<_> = line.split_whitespace().collect();",
+        "    match parts.as_slice() {",
+        "        [\"SET\", s] => s.parse::<i16>().map_err(|_| \"number\"),",
+        "        _ => Err(\"fields\"),",
+        "    }",
+        "}",
+        "assert_eq!(temperature(\"SET x\"), Err(\"number\"));"
+      ],
+      "takeaway": "The input SET x has two fields. Only the numeric conversion fails."
+    },
+    {
+      "title": "Trace an input with a spare word",
+      "body": "The new input contains an invalid number and a third word. The parser returns one result. Debug formatting with {:?} prints the Result and its contents.",
+      "code": [
+        "println!(\"{:?}\", temperature(\"SET x y\"));"
+      ],
+      "takeaway": "Which error does the parser return, and does it try to parse x?"
+    }
+  ]
+}

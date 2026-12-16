@@ -1,0 +1,58 @@
+{
+  "title": "A queue with two ends",
+  "subtitle": "Who gets served first when somebody joins at the front?",
+  "slides": [
+    {
+      "title": "Arrivals join the back of the line",
+      "body": "Ada arrives first and Bo arrives second. A VecDeque lets us add or remove items at either end. We use the left end as the front of the line.",
+      "code": [
+        "use std::collections::VecDeque;",
+        "",
+        "let mut line = VecDeque::new();",
+        "line.push_back(\"Ada\");",
+        "line.push_back(\"Bo\");",
+        "",
+        "assert_eq!(line, [\"Ada\", \"Bo\"]);"
+      ],
+      "takeaway": "The back holds the newest arrival. The person at the front has waited longest."
+    },
+    {
+      "title": "Serving one person removes the front",
+      "body": "A pop_front call removes the first person and returns the name inside Some. Calling front instead borrows the first name and leaves everyone in place.",
+      "code": [
+        "let served = line.pop_front();",
+        "assert_eq!(served, Some(\"Ada\"));",
+        "",
+        "assert_eq!(line.front(), Some(&\"Bo\"));",
+        "assert_eq!(line.len(), 1);"
+      ],
+      "takeaway": "Ada has left. Bo is now at the front, and the line still contains one person after the lookup."
+    },
+    {
+      "title": "An arrival at the front goes next",
+      "body": "Cy gets priority and joins ahead of Bo. Use push_front to place Cy at the same end where service happens.",
+      "code": [
+        "line.push_front(\"Cy\");",
+        "assert_eq!(line, [\"Cy\", \"Bo\"]);",
+        "",
+        "assert_eq!(line.pop_front(), Some(\"Cy\"));",
+        "assert_eq!(line.pop_front(), Some(\"Bo\"));",
+        "assert_eq!(line.pop_front(), None);"
+      ],
+      "takeaway": "The first call serves Cy. The second serves Bo. The last call finds the line empty."
+    },
+    {
+      "title": "Trace a line with two arrivals",
+      "body": "Start with A at the front and B at the back. Add C and D at opposite ends and serve one person.",
+      "code": [
+        "let mut queue = VecDeque::from([\"A\", \"B\"]);",
+        "queue.push_back(\"C\");",
+        "queue.push_front(\"D\");",
+        "let served = queue.pop_front();",
+        "",
+        "println!(\"{served:?} {queue:?}\");"
+      ],
+      "takeaway": "Who leaves first? Who remains, in order from front to back?"
+    }
+  ]
+}

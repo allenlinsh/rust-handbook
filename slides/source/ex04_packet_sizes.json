@@ -1,0 +1,56 @@
+{
+  "title": "Growing a vector",
+  "subtitle": "How many bytes belong in the last packet?",
+  "slides": [
+    {
+      "title": "A vector grows one item at a time",
+      "body": "A bookstore packs five books into boxes that hold two each. A Vec<u32> can store the count in each box. Start empty and use push to record a full box.",
+      "code": [
+        "let mut boxes: Vec<u32> = Vec::new();",
+        "boxes.push(2);",
+        "assert_eq!(boxes, [2]);"
+      ],
+      "takeaway": "The vector contains one count. You can also create it directly with vec![2]."
+    },
+    {
+      "title": "A while loop rechecks its condition",
+      "body": "Start over with all five books. Each trip through the loop fills one box and reduces the number left by two.",
+      "code": [
+        "let mut left = 5;",
+        "let mut packed = Vec::new();",
+        "while left >= 2 {",
+        "    packed.push(2);",
+        "    left -= 2;",
+        "}",
+        "assert_eq!(packed, [2, 2]);",
+        "assert_eq!(left, 1);"
+      ],
+      "takeaway": "With one book left, the test 1 >= 2 fails. The loop ends before subtracting again."
+    },
+    {
+      "title": "Record a partial box only when needed",
+      "body": "The remaining count is smaller than the box size. If it is positive, push it once. When it is zero, every box is already full.",
+      "code": [
+        "if left > 0 {",
+        "    packed.push(left);",
+        "}",
+        "assert_eq!(packed, [2, 2, 1]);"
+      ],
+      "takeaway": "The counts now add up to five. No box is empty."
+    },
+    {
+      "title": "Try an exact fit",
+      "body": "Pack six books into boxes of three. Stop when the next box would be empty. Then consider what the same loop would do with a box size of zero.",
+      "code": [
+        "let mut books = 6;",
+        "let capacity = 3;",
+        "let mut loads = Vec::new();",
+        "while books >= capacity {",
+        "    loads.push(capacity);",
+        "    books -= capacity;",
+        "}"
+      ],
+      "takeaway": "What are loads and books after the loop? Why must capacity be positive?"
+    }
+  ]
+}

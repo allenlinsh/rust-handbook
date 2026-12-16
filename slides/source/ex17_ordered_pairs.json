@@ -1,0 +1,52 @@
+{
+  "title": "Generic functions and Ord",
+  "subtitle": "Can one function compare both integers and text?",
+  "slides": [
+    {
+      "title": "An integer comparison selects one value",
+      "body": "A train leaves at 8 and a bus leaves at 11. This function returns the earlier hour. Both arguments have the same type.",
+      "code": [
+        "fn earlier_hour(a: u32, b: u32) -> u32 {",
+        "    if a <= b { a } else { b }",
+        "}",
+        "",
+        "assert_eq!(earlier_hour(8, 11), 8);"
+      ],
+      "takeaway": "Changing the inputs to two station names would require a different parameter type."
+    },
+    {
+      "title": "The caller can choose the type",
+      "body": "A generic function uses a name like T for a type. A trait describes operations a type supports. The bound T: Ord requires a total order, so every pair of values can be compared.",
+      "code": [
+        "fn first<T: Ord>(a: T, b: T) -> T {",
+        "    if a <= b { a } else { b }",
+        "}",
+        "",
+        "assert_eq!(first(8_u32, 11_u32), 8);",
+        "assert_eq!(first(\"York\", \"Bath\"), \"Bath\");"
+      ],
+      "takeaway": "Each call picks one type for both inputs and the return value. Text compares in byte order."
+    },
+    {
+      "title": "The comparison borrows both inputs",
+      "body": "Pass two owned strings. Comparing them with <= reads each string. The selected branch can still move its string back to the caller.",
+      "code": [
+        "let a = String::from(\"York\");",
+        "let b = String::from(\"Bath\");",
+        "let station = first(a, b);",
+        "",
+        "assert_eq!(station, \"Bath\");"
+      ],
+      "takeaway": "The call moves both strings into first. Its return transfers ownership of Bath to station."
+    },
+    {
+      "title": "Try two ways to order the same digits",
+      "body": "The first call compares integers. The second compares text from the first byte onward, stopping at the first difference.",
+      "code": [
+        "println!(\"{}\", first(12, 9));",
+        "println!(\"{}\", first(\"12\", \"9\"));"
+      ],
+      "takeaway": "Which value does each call print?"
+    }
+  ]
+}

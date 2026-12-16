@@ -1,0 +1,102 @@
+{
+  "title": "Combining worker results",
+  "subtitle": "How do you keep a repeated observation from counting twice?",
+  "slides": [
+    {
+      "title": "Two scanners can disagree about a bin",
+      "body": "Each scanner records a bin ID and a color. One bin can appear in several logs. To find conflicts, keep the distinct colors seen for each bin.",
+      "table": [
+        [
+          "Bin",
+          "Scanner 1",
+          "Scanner 2",
+          "Distinct colors"
+        ],
+        [
+          "K",
+          "red",
+          "red",
+          "red"
+        ],
+        [
+          "L",
+          "red",
+          "blue",
+          "red, blue"
+        ],
+        [
+          "M",
+          "blue",
+          "unseen",
+          "blue"
+        ]
+      ],
+      "takeaway": "K has two readings but one color. Only L has conflicting readings."
+    },
+    {
+      "title": "Return owned data from each worker",
+      "body": "One thread parses each scanner log. The text belongs to the thread. Convert each field to an owned String so the results remain valid after the log is dropped.",
+      "code": [
+        "fn scan(log: String) -> Vec<(String, String)> {",
+        "    let mut rows = Vec::new();",
+        "    for line in log.lines() {",
+        "        let (bin, color) = line.split_once(' ').unwrap();",
+        "        rows.push((bin.to_owned(), color.to_owned()));",
+        "    }",
+        "    rows",
+        "}"
+      ],
+      "takeaway": "split_once returns the two sides of the first space. We assume every row has both fields."
+    },
+    {
+      "title": "Collect the handles before joining",
+      "body": "Use the same two logs. Each thread owns its input. Saving each handle lets the caller launch the next thread immediately.",
+      "code": [
+        "let logs = [\"K red\\nL red\\nM blue\", \"K red\\nL blue\"];",
+        "let mut workers = Vec::new();",
+        "for text in logs {",
+        "    let log = text.to_owned();",
+        "    workers.push(std::thread::spawn(move || scan(log)));",
+        "}"
+      ],
+      "takeaway": "Only the caller needs to merge the results. Each worker builds its own list."
+    },
+    {
+      "title": "Keep distinct colors for each bin",
+      "body": "A HashSet stores each value once. Use a HashMap from bin ID to its set of colors. The first visit creates an empty set, and later visits reuse it.",
+      "code": [
+        "use std::collections::{HashMap, HashSet};",
+        "let mut colors = HashMap::new();",
+        "for worker in workers {",
+        "    for (bin, color) in worker.join().unwrap() {",
+        "        let set = colors.entry(bin).or_insert_with(HashSet::new);",
+        "        set.insert(color);",
+        "    }",
+        "}"
+      ],
+      "takeaway": "After both joins the set sizes for K, L and M are 1, 2 and 1. Reversing the joins gives the same sizes."
+    },
+    {
+      "title": "Reconcile two new scans",
+      "body": "Each line pairs a bin ID with the color its scanner observed. A conflict requires two different colors for one bin.",
+      "table": [
+        [
+          "Scanner",
+          "First reading",
+          "Second reading"
+        ],
+        [
+          "1",
+          "A red",
+          "B blue"
+        ],
+        [
+          "2",
+          "A blue",
+          "B blue"
+        ]
+      ],
+      "takeaway": "Which bins have conflicting scans? Would another scan of A red change the result?"
+    }
+  ]
+}

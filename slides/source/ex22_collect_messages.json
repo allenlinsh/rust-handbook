@@ -1,0 +1,56 @@
+{
+  "title": "Channels",
+  "subtitle": "When can a receiver stop waiting for another message?",
+  "slides": [
+    {
+      "title": "A channel queues messages",
+      "body": "A channel connects senders to one receiver. Here tx sends two scores, and rx reads them. The sends succeed because the receiver is still alive.",
+      "code": [
+        "use std::sync::mpsc;",
+        "",
+        "let (tx, rx) = mpsc::channel();",
+        "tx.send(7).unwrap();",
+        "tx.send(4).unwrap();",
+        "assert_eq!(rx.recv().unwrap(), 7);"
+      ],
+      "takeaway": "The score 4 stays queued. Calling recv on an empty queue would wait while a sender still exists."
+    },
+    {
+      "title": "Another sender keeps the channel open",
+      "body": "Cloning tx creates another sender for the same channel. Calling drop releases one sender immediately. Iterating over rx waits for messages until the queue is empty and every sender is gone.",
+      "code": [
+        "let other = tx.clone();",
+        "drop(tx);",
+        "other.send(2).unwrap();",
+        "drop(other);",
+        "",
+        "let scores: Vec<_> = rx.into_iter().collect();",
+        "assert_eq!(scores, [4, 2]);"
+      ],
+      "takeaway": "Keeping other alive here would leave collect waiting for another score."
+    },
+    {
+      "title": "Arrival order can differ from rank",
+      "body": "Suppose the scores arrive as 4, then 2. Each one also carries a rank. To list scores by rank, sort the pairs using their first field as the key.",
+      "code": [
+        "let mut entries = vec![(3, 4), (1, 2)];",
+        "entries.sort_by_key(|entry| entry.0);",
+        "assert_eq!(entries, [(1, 2), (3, 4)]);"
+      ],
+      "takeaway": "The score 2 appears first after sorting because its rank is 1."
+    },
+    {
+      "title": "Read a queue after its sender exits",
+      "body": "A fresh channel has a single sender. It finishes sending both scores before the receiver starts reading. This code applies no sorting.",
+      "code": [
+        "let (tx, rx) = mpsc::channel();",
+        "tx.send(8).unwrap();",
+        "tx.send(3).unwrap();",
+        "drop(tx);",
+        "",
+        "println!(\"{:?}\", rx.into_iter().collect::<Vec<_>>());"
+      ],
+      "takeaway": "Which scores appear, in what order, and does the loop finish?"
+    }
+  ]
+}

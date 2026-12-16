@@ -1,0 +1,59 @@
+{
+  "title": "Lifetimes of borrowed results",
+  "subtitle": "How long can you use a string slice when either input could supply it?",
+  "slides": [
+    {
+      "title": "A comparison can return a borrowed string",
+      "body": "For these lowercase English words, <= compares them alphabetically. The result can point into the winning String. Neither word needs to be copied.",
+      "code": [
+        "let left = String::from(\"pear\");",
+        "let right = String::from(\"apple\");",
+        "let chosen: &str = if left <= right {",
+        "    &left",
+        "} else {",
+        "    &right",
+        "};",
+        "assert_eq!(chosen, \"apple\");"
+      ],
+      "takeaway": "The slice chosen borrows the text in right. Its owner must stay alive while the slice is in use."
+    },
+    {
+      "title": "A shared lifetime connects the result to both inputs",
+      "body": "Move the comparison into a function. The name 'a marks a span for which both inputs can be borrowed. The return type promises that the result is valid for that span.",
+      "code": [
+        "fn earlier<'a>(a: &'a str, b: &'a str) -> &'a str {",
+        "    if a <= b { a } else { b }",
+        "}",
+        "",
+        "assert_eq!(earlier(&left, &right), \"apple\");"
+      ],
+      "takeaway": "The caller sees that either input could supply the result. The owners can still have different lifetimes."
+    },
+    {
+      "title": "The borrow fits inside the shorter scope",
+      "body": "Create one word inside a block. The braces mark where that local String lives. The other word, left, belongs to the outer scope.",
+      "code": [
+        "{",
+        "    let local = String::from(\"kiwi\");",
+        "    let word = earlier(&left, &local);",
+        "    assert_eq!(word, \"kiwi\");",
+        "}",
+        "",
+        "assert_eq!(left, \"pear\");"
+      ],
+      "takeaway": "Both words still exist at the first check. At the closing brace, local is dropped and the outer word remains available."
+    },
+    {
+      "title": "Change which word wins",
+      "body": "A string literal can live for the entire program. Here the literal \"ant\" sorts before \"zebra\". The function still has the same signature.",
+      "code": [
+        "{",
+        "    let local = String::from(\"zebra\");",
+        "    let result = earlier(\"ant\", &local);",
+        "    println!(\"{result}\");",
+        "}"
+      ],
+      "takeaway": "If you declared result before this block and assigned it inside, would Rust let you move the print after the closing brace? Why?"
+    }
+  ]
+}

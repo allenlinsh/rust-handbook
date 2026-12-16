@@ -1,0 +1,61 @@
+{
+  "title": "Implementing a trait",
+  "subtitle": "How can the same loop measure two different types of work?",
+  "slides": [
+    {
+      "title": "A square can report its area",
+      "body": "A square with side length 3 covers 9 square units. Define a trait named Area with a single required method. The method borrows the shape through &self.",
+      "code": [
+        "trait Area {",
+        "    fn area(&self) -> u32;",
+        "}",
+        "",
+        "struct Square { side: u32 }"
+      ],
+      "takeaway": "The semicolon after the method signature leaves the calculation to each shape."
+    },
+    {
+      "title": "The shape supplies the formula",
+      "body": "An impl block connects a type to a trait. Inside the method, self refers to the particular square that received the call.",
+      "code": [
+        "impl Area for Square {",
+        "    fn area(&self) -> u32 {",
+        "        self.side * self.side",
+        "    }",
+        "}",
+        "",
+        "let tile = Square { side: 3 };",
+        "assert_eq!(tile.area(), 9);"
+      ],
+      "takeaway": "The same method could use a different formula on a rectangle."
+    },
+    {
+      "title": "One loop can add areas",
+      "body": "The bound T: Area lets this function call area on any element in the slice. Each call handles a single shape type.",
+      "code": [
+        "fn total<T: Area>(tiles: &[T]) -> u32 {",
+        "    let mut sum = 0;",
+        "    for tile in tiles {",
+        "        sum += tile.area();",
+        "    }",
+        "    sum",
+        "}"
+      ],
+      "takeaway": "A slice of two squares with sides 3 and 4 covers 9 + 16 = 25 square units."
+    },
+    {
+      "title": "Try a second type",
+      "body": "A rectangle multiplies two different lengths. This call uses the same total function with a slice of rectangles.",
+      "code": [
+        "struct Rect { w: u32, h: u32 }",
+        "impl Area for Rect {",
+        "    fn area(&self) -> u32 { self.w * self.h }",
+        "}",
+        "",
+        "let tiles = [Rect { w: 2, h: 5 }, Rect { w: 3, h: 4 }];",
+        "println!(\"{}\", total(&tiles));"
+      ],
+      "takeaway": "What total does the loop return for these two rectangles?"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Functions and comparisons",
+  "subtitle": "Can a worker take another job when all three slots are busy?",
+  "slides": [
+    {
+      "title": "A comparison gives a yes or no answer",
+      "body": "A lift can hold six people. The name riders holds the number already on board. The expression riders < 6 asks whether one more person can enter.",
+      "code": [
+        "let riders = 5;",
+        "let can_board = riders < 6;",
+        "assert_eq!(can_board, true);"
+      ],
+      "takeaway": "let gives a value a name. The check assert_eq! stops the program if the two values differ."
+    },
+    {
+      "title": "A function can repeat the check",
+      "body": "The word fn introduces a function. The parameter riders takes a whole number from zero up to the limit of u32. The arrow gives the result type. A bool can be true or false.",
+      "code": [
+        "fn can_enter(riders: u32) -> bool {",
+        "    riders < 6",
+        "}",
+        "",
+        "assert_eq!(can_enter(5), true);",
+        "assert_eq!(can_enter(6), false);"
+      ],
+      "takeaway": "Rust returns the final expression. Leave off its trailing semicolon to return the comparison."
+    },
+    {
+      "title": "Equality decides the last seat",
+      "body": "Both comparisons agree when there are five riders or seven. Only the middle row distinguishes the two rules.",
+      "table": [
+        [
+          "Riders",
+          "riders < 6",
+          "riders <= 6"
+        ],
+        [
+          "5",
+          "true",
+          "true"
+        ],
+        [
+          "6",
+          "false",
+          "true"
+        ],
+        [
+          "7",
+          "false",
+          "false"
+        ]
+      ],
+      "takeaway": "A test with exactly six riders catches a rule that admits a seventh."
+    },
+    {
+      "title": "Trace a different limit",
+      "body": "The function below decides whether a parcel fits. This time the input is the total weight after loading the parcel.",
+      "code": [
+        "fn fits(weight: u32, limit: u32) -> bool {",
+        "    weight <= limit",
+        "}",
+        "",
+        "let a = fits(8, 8);",
+        "let b = fits(9, 8);"
+      ],
+      "takeaway": "What are a and b? Which result would change if you replaced <= with <?"
+    }
+  ]
+}

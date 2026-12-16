@@ -1,0 +1,58 @@
+{
+  "title": "Branch order",
+  "subtitle": "Which limit applies when work is paused?",
+  "slides": [
+    {
+      "title": "Both branches produce a value",
+      "body": "A ticket desk has five seats left. A group asks for eight seats. Rust evaluates the first branch when its condition is true and the else branch otherwise.",
+      "code": [
+        "let requested = 8;",
+        "let left = 5;",
+        "let seats = if requested > left { left } else { requested };",
+        "assert_eq!(seats, 5);"
+      ],
+      "takeaway": "The whole if expression has a value. Here both branches return a number."
+    },
+    {
+      "title": "A closed desk takes priority",
+      "body": "The desk may still have seats when it closes. Put the condition that settles the question first. An else if runs only when the preceding condition was false.",
+      "code": [
+        "fn tickets(closed: bool, requested: u32, left: u32) -> u32 {",
+        "    if closed {",
+        "        0",
+        "    } else if requested > left {",
+        "        left",
+        "    } else {",
+        "        requested",
+        "    }",
+        "}"
+      ],
+      "takeaway": "Once a branch matches, Rust skips the remaining branches."
+    },
+    {
+      "title": "Follow the first matching branch",
+      "body": "The desk has five seats in all three calls. The first two groups each want eight tickets. The final group wants two.",
+      "code": [
+        "assert_eq!(tickets(true, 8, 5), 0);",
+        "assert_eq!(tickets(false, 8, 5), 5);",
+        "assert_eq!(tickets(false, 2, 5), 2);"
+      ],
+      "takeaway": "The calls reach the first, second and third branches in that order."
+    },
+    {
+      "title": "Change the order",
+      "body": "Imagine checking whether the group is too large before checking whether the desk is closed.",
+      "code": [
+        "let closed = true;",
+        "let requested = 7;",
+        "let left = 4;",
+        "let seats = if requested > left {",
+        "    left",
+        "} else if closed {",
+        "    0",
+        "} else { requested };"
+      ],
+      "takeaway": "How many tickets does this version sell? Which condition wins?"
+    }
+  ]
+}

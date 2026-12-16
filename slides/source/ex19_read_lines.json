@@ -1,0 +1,77 @@
+{
+  "title": "Buffered input",
+  "subtitle": "How does a line reader tell an empty line from a read error?",
+  "slides": [
+    {
+      "title": "A byte slice can stand in for a file",
+      "body": "A reader supplies bytes. The BufRead trait adds methods for reading buffered data, including lines. A slice of bytes already in memory implements this trait.",
+      "code": [
+        "use std::io::{self, BufRead};",
+        "",
+        "let input = \"red\\n\\nblue\".as_bytes();",
+        "let mut rows = input.lines();",
+        "assert_eq!(rows.next().unwrap().unwrap(), \"red\");",
+        "assert_eq!(rows.next().unwrap().unwrap(), \"\");",
+        "assert_eq!(rows.next().unwrap().unwrap(), \"blue\");",
+        "assert!(rows.next().is_none());"
+      ],
+      "takeaway": "The first unwrap gets an item from the iterator. The second gets text from a successful read."
+    },
+    {
+      "title": "An empty line is a successful read",
+      "body": "The iterator removes a line ending, either a newline or a carriage return followed by a newline. An item can also hold a read error.",
+      "table": [
+        [
+          "Input to read",
+          "Next item",
+          "Meaning"
+        ],
+        [
+          "red followed by newline",
+          "Some(Ok(\"red\"))",
+          "Text"
+        ],
+        [
+          "A newline by itself",
+          "Some(Ok(\"\"))",
+          "Empty line"
+        ],
+        [
+          "Invalid UTF-8 bytes",
+          "Some(Err(error))",
+          "Read failed"
+        ],
+        [
+          "End of input",
+          "None",
+          "No more lines"
+        ]
+      ],
+      "takeaway": "Each successful item holds a String. A final line can end when the input runs out."
+    },
+    {
+      "title": "Stop counting on the first error",
+      "body": "The loop handles each available item. The ? operator extracts the String on success and immediately returns the error on failure. An empty string counts as blank here.",
+      "code": [
+        "fn blanks(reader: impl BufRead) -> io::Result<usize> {",
+        "    let mut count = 0;",
+        "    for row in reader.lines() {",
+        "        if row?.is_empty() { count += 1; }",
+        "    }",
+        "    Ok(count)",
+        "}",
+        "assert_eq!(blanks(input).unwrap(), 1);"
+      ],
+      "takeaway": "impl BufRead accepts any reader with that trait. io::Result<usize> holds a count or an I/O error."
+    },
+    {
+      "title": "Trace the last two line endings",
+      "body": "Count each empty line once. A carriage return and a newline together form one ending.",
+      "code": [
+        "let input = \"a\\n\\nb\\r\\n\\n\".as_bytes();",
+        "println!(\"{}\", blanks(input).unwrap());"
+      ],
+      "takeaway": "How many blank lines does the reader count?"
+    }
+  ]
+}

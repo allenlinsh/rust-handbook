@@ -1,0 +1,55 @@
+{
+  "title": "Loops over slices",
+  "subtitle": "Does a time equal to the budget count as slow?",
+  "slides": [
+    {
+      "title": "A slice gives a function a view of the readings",
+      "body": "A row of numbers in brackets is an array. A slice lets a function read a sequence of values without taking ownership. The type &[u32] means a borrowed slice of u32 numbers.",
+      "code": [
+        "let row = [4, 9, 4];",
+        "let readings: &[u32] = &row;",
+        "assert_eq!(readings.len(), 3);"
+      ],
+      "takeaway": "The length is a usize, the type Rust uses to count and index items in memory."
+    },
+    {
+      "title": "A loop visits each position once",
+      "body": "let mut allows the value in total to change. The loop receives a reference to each reading. For these small numbers, the pattern &value copies the number into value.",
+      "code": [
+        "let mut total = 0;",
+        "for &value in readings {",
+        "    total += value;",
+        "}",
+        "assert_eq!(total, 17);"
+      ],
+      "takeaway": "The total changes from 0 to 4, then 13, then 17. The two fours occupy separate positions."
+    },
+    {
+      "title": "A condition selects which values contribute",
+      "body": "The next loop adds only readings below 9. The middle reading equals 9, so the comparison there is false.",
+      "code": [
+        "let mut sum = 0;",
+        "for &value in readings {",
+        "    if value < 9 {",
+        "        sum += value;",
+        "    }",
+        "}",
+        "assert_eq!(sum, 8);"
+      ],
+      "takeaway": "The loop still visits all three readings. Only the two fours change the sum."
+    },
+    {
+      "title": "Count the matches",
+      "body": "The update below adds one for every match. Write down the value of hits after each position.",
+      "code": [
+        "let mut hits: usize = 0;",
+        "for &value in &[9, 8, 8, 12] {",
+        "    if value <= 9 {",
+        "        hits += 1;",
+        "    }",
+        "}"
+      ],
+      "takeaway": "What is the final count? Which positions change it?"
+    }
+  ]
+}

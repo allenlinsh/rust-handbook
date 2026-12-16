@@ -1,0 +1,61 @@
+{
+  "title": "Iterators and closures",
+  "subtitle": "When you ask for one result, how many inputs does Rust read?",
+  "slides": [
+    {
+      "title": "An iterator gives you one item at a time",
+      "body": "A sensor reports four values. The iter method visits them by reference. Calling copied gives us the numbers themselves. Each call to next advances the iterator.",
+      "code": [
+        "let readings = [1, 4, 2, 5];",
+        "let mut values = readings.iter().copied();",
+        "",
+        "assert_eq!(values.next(), Some(1));",
+        "assert_eq!(values.next(), Some(4));"
+      ],
+      "takeaway": "The iterator is ready to visit 2. The original array still holds all four readings."
+    },
+    {
+      "title": "A filter can skip several readings",
+      "body": "Start again. A closure is a small function that can use variables around it. Here the bars enclose its parameter. The comparison uses minimum to decide which values to keep.",
+      "code": [
+        "let minimum = 3;",
+        "let mut kept = readings.iter().copied()",
+        "    .filter(|&value| value >= minimum);",
+        "",
+        "assert_eq!(kept.next(), Some(4));",
+        "assert_eq!(kept.next(), Some(5));",
+        "assert_eq!(kept.next(), None);"
+      ],
+      "takeaway": "Filter lends each item to the closure. The &value pattern copies the number from that reference. The first request skips 1 and returns 4."
+    },
+    {
+      "title": "Map transforms each value that passes",
+      "body": "Rebuild the iterator and double each qualifying number. The map closure receives each number by value. These steps wait until a caller asks for output.",
+      "code": [
+        "let mut doubled = readings.iter().copied()",
+        "    .filter(|&value| value >= minimum)",
+        "    .map(|value| value * 2);",
+        "",
+        "assert_eq!(doubled.next(), Some(8));",
+        "",
+        "let rest: Vec<i32> = doubled.collect();",
+        "assert_eq!(rest, [10]);"
+      ],
+      "takeaway": "The first request doubles 4. Collect takes the remaining results and builds a vector, so only twice 5 goes into rest."
+    },
+    {
+      "title": "Separate the first result from the rest",
+      "body": "Use four new readings and lower the minimum to 2. Mark the readings consumed by the first call before tracing collect.",
+      "code": [
+        "let mut results = [0, 3, 1, 4].iter().copied()",
+        "    .filter(|&value| value >= 2)",
+        "    .map(|value| value * 2);",
+        "",
+        "let first = results.next();",
+        "let rest: Vec<i32> = results.collect();",
+        "println!(\"{first:?} {rest:?}\");"
+      ],
+      "takeaway": "What does next return? Which results remain for collect?"
+    }
+  ]
+}

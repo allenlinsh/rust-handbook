@@ -1,0 +1,58 @@
+{
+  "title": "Counting with a hash map",
+  "subtitle": "How can we count a color before we know which colors will appear?",
+  "slides": [
+    {
+      "title": "A key finds its own count",
+      "body": "We draw a red marble, then a blue one. A HashMap stores each color as a key and its count as a value. Insert creates a pair or replaces its previous value.",
+      "code": [
+        "use std::collections::HashMap;",
+        "",
+        "let mut counts = HashMap::new();",
+        "counts.insert(\"red\", 1);",
+        "counts.insert(\"blue\", 1);",
+        "",
+        "assert_eq!(counts.get(\"red\"), Some(&1));",
+        "assert_eq!(counts.get(\"green\"), None);"
+      ],
+      "takeaway": "The lookup returns a reference to a stored count when the key exists. A missing key gives None."
+    },
+    {
+      "title": "A second red marble uses the old count",
+      "body": "The entry method selects a place in the map. Calling or_insert(0) fills that place with zero only if it is empty. Either way, we get a mutable reference to the count.",
+      "code": [
+        "let count = counts.entry(\"red\").or_insert(0);",
+        "*count += 1;",
+        "",
+        "assert_eq!(counts[\"red\"], 2);",
+        "assert_eq!(counts[\"blue\"], 1);"
+      ],
+      "takeaway": "The star follows the reference to the stored number. Red already had 1, so the increment changes it to 2."
+    },
+    {
+      "title": "One update works for new and familiar colors",
+      "body": "Draw two green marbles and one more red. Each iteration selects its own entry. The first green draw creates a count and increments it immediately.",
+      "code": [
+        "for color in [\"green\", \"green\", \"red\"] {",
+        "    *counts.entry(color).or_insert(0) += 1;",
+        "}",
+        "",
+        "assert_eq!(counts[\"green\"], 2);",
+        "assert_eq!(counts[\"red\"], 3);"
+      ],
+      "takeaway": "Green starts at zero and rises twice. Red continues from 2. The blue count stays at 1."
+    },
+    {
+      "title": "Trace a new set of draws",
+      "body": "Start again with an empty map. Before each increment, write down whether the key exists and what number the entry holds after or_insert.",
+      "code": [
+        "let mut draws = HashMap::new();",
+        "for color in [\"red\", \"blue\", \"red\", \"red\"] {",
+        "    *draws.entry(color).or_insert(0) += 1;",
+        "}",
+        "println!(\"{} {}\", draws[\"red\"], draws[\"blue\"]);"
+      ],
+      "takeaway": "What are the final counts for red and blue?"
+    }
+  ]
+}

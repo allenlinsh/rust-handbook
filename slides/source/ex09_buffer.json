@@ -1,0 +1,61 @@
+{
+  "title": "Structs and methods",
+  "subtitle": "How does a cart remember how many items you added?",
+  "slides": [
+    {
+      "title": "A cart stores a count and a price",
+      "body": "Two items cost 4 each. A struct groups the two numbers into one value. The field names tell us which number means what.",
+      "code": [
+        "struct Cart {",
+        "    items: u32,",
+        "    price: u32,",
+        "}",
+        "",
+        "let mut cart = Cart { items: 2, price: 4 };",
+        "assert_eq!(cart.items * cart.price, 8);"
+      ],
+      "takeaway": "A dot selects a field. Reading cart.items gives 2. The mut binding lets us change the cart later."
+    },
+    {
+      "title": "A method can borrow the cart",
+      "body": "An impl block defines operations on a type. Calling cart.total() lends the method a shared reference to this cart. Inside the method, self refers to that cart.",
+      "code": [
+        "impl Cart {",
+        "    fn total(&self) -> u32 {",
+        "        self.items * self.price",
+        "    }",
+        "}",
+        "",
+        "assert_eq!(cart.total(), 8);"
+      ],
+      "takeaway": "The &self parameter lets total read both fields. The cart still holds 2 items at 4 each."
+    },
+    {
+      "title": "Adding one item changes the next bill",
+      "body": "An operation that writes to items needs a mutable borrow. Each call to add borrows the cart for the duration of that call.",
+      "code": [
+        "impl Cart {",
+        "    fn add(&mut self, count: u32) {",
+        "        self.items += count;",
+        "    }",
+        "}",
+        "",
+        "cart.add(1);",
+        "assert_eq!(cart.total(), 12);"
+      ],
+      "takeaway": "The addition changes items from 2 to 3. The next call to total reads 3 and multiplies it by 4."
+    },
+    {
+      "title": "Trace two reads after one change",
+      "body": "Start a fresh order with 3 items at 4 each. Call add once and total twice. Track items and price after each operation.",
+      "code": [
+        "let mut order = Cart { items: 3, price: 4 };",
+        "order.add(2);",
+        "let first = order.total();",
+        "let second = order.total();",
+        "println!(\"{first} {second}\");"
+      ],
+      "takeaway": "What is the new bill? Does the second call to total change it?"
+    }
+  ]
+}
